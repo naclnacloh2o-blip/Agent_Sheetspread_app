@@ -1,0 +1,7 @@
+{
+  "name": "AI Spreadsheet Studio",
+  "description": "An intelligent spreadsheet application with natural language commands, AI-powered predictions, and dynamic data visualization.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

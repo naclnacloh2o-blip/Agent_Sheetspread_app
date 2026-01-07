@@ -1,0 +1,18 @@
+{
+    "name": "ai-spreadsheet-server",
+    "version": "1.0.0",
+    "description": "Backend API for AI Spreadsheet Studio",
+    "main": "index.js",
+    "type": "module",
+    "scripts": {
+        "start": "node index.js",
+        "dev": "node --watch index.js"
+    },
+    "dependencies": {
+        "express": "^4.21.0",
+        "mongoose": "^8.9.0",
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.0",
+        "@google/genai": "^1.34.0"
+    }
+}

@@ -1,0 +1,334 @@
+{
+    "feature": {
+        "name": "AI Report Generator",
+        "description": "Tự động tạo báo cáo từ dữ liệu spreadsheet dựa trên prompt của người dùng",
+        "version": "1.0.0"
+    },
+    "dataModels": {
+        "Report": {
+            "id": "string",
+            "title": "string",
+            "createdAt": "ISO8601",
+            "updatedAt": "ISO8601",
+            "spreadsheetId": "string",
+            "prompt": "string",
+            "status": "draft | generating | completed | error",
+            "sections": [
+                "ReportSection[]"
+            ]
+        },
+        "ReportSection": {
+            "id": "string",
+            "type": "heading | paragraph | chart | table | insight | summary",
+            "order": "number",
+            "editable": true,
+            "content": {
+                "heading": {
+                    "level": "1 | 2 | 3",
+                    "text": "string"
+                },
+                "paragraph": {
+                    "text": "string",
+                    "aiGenerated": "boolean"
+                },
+                "chart": {
+                    "chartType": "bar | line | area | pie | donut",
+                    "title": "string",
+                    "xAxisColumn": "string",
+                    "yAxisColumn": "string",
+                    "data": "ChartData[]",
+                    "colors": "string[]"
+                },
+                "table": {
+                    "columns": "string[]",
+                    "rows": "any[][]",
+                    "highlightRules": "HighlightRule[]"
+                },
+                "insight": {
+                    "icon": "trending_up | trending_down | lightbulb | warning",
+                    "title": "string",
+                    "description": "string",
+                    "metric": "string",
+                    "change": "number",
+                    "changeType": "positive | negative | neutral"
+                },
+                "summary": {
+                    "keyPoints": "string[]",
+                    "conclusion": "string"
+                }
+            }
+        },
+        "ChartData": {
+            "name": "string",
+            "value": "number"
+        },
+        "HighlightRule": {
+            "column": "string",
+            "condition": "gt | lt | eq | contains",
+            "value": "any",
+            "color": "green | red | yellow | blue"
+        }
+    },
+    "api": {
+        "endpoints": {
+            "generateReport": {
+                "method": "POST",
+                "path": "/api/reports/generate",
+                "body": {
+                    "spreadsheetId": "string",
+                    "prompt": "string",
+                    "options": {
+                        "includeCharts": "boolean (default: true)",
+                        "includeTables": "boolean (default: true)",
+                        "includeInsights": "boolean (default: true)",
+                        "language": "vi | en (default: vi)"
+                    }
+                },
+                "response": {
+                    "reportId": "string",
+                    "status": "generating"
+                }
+            },
+            "getReport": {
+                "method": "GET",
+                "path": "/api/reports/:id",
+                "response": "Report"
+            },
+            "updateSection": {
+                "method": "PATCH",
+                "path": "/api/reports/:id/sections/:sectionId",
+                "body": {
+                    "content": "SectionContent"
+                }
+            },
+            "addSection": {
+                "method": "POST",
+                "path": "/api/reports/:id/sections",
+                "body": {
+                    "type": "string",
+                    "order": "number",
+                    "content": "SectionContent"
+                }
+            },
+            "deleteSection": {
+                "method": "DELETE",
+                "path": "/api/reports/:id/sections/:sectionId"
+            },
+            "reorderSections": {
+                "method": "PUT",
+                "path": "/api/reports/:id/sections/reorder",
+                "body": {
+                    "sectionIds": "string[]"
+                }
+            },
+            "exportReport": {
+                "method": "POST",
+                "path": "/api/reports/:id/export",
+                "body": {
+                    "format": "pdf | docx | html"
+                },
+                "response": {
+                    "downloadUrl": "string"
+                }
+            },
+            "listReports": {
+                "method": "GET",
+                "path": "/api/reports",
+                "query": {
+                    "spreadsheetId": "string (optional)",
+                    "limit": "number (default: 20)",
+                    "offset": "number (default: 0)"
+                },
+                "response": "Report[]"
+            }
+        }
+    },
+    "uiComponents": {
+        "ReportBuilder": {
+            "description": "Màn hình chính tạo và chỉnh sửa báo cáo",
+            "children": [
+                "ReportHeader",
+                "SectionList",
+                "AIPromptBar"
+            ]
+        },
+        "ReportHeader": {
+            "props": {
+                "title": "string",
+                "status": "string",
+                "onTitleChange": "function",
+                "onExport": "function"
+            },
+            "actions": [
+                "Edit Title",
+                "Export PDF",
+                "Export Word",
+                "Share"
+            ]
+        },
+        "SectionList": {
+            "props": {
+                "sections": "ReportSection[]",
+                "onReorder": "function",
+                "onEdit": "function",
+                "onDelete": "function"
+            },
+            "features": [
+                "Drag & Drop reorder",
+                "Inline editing",
+                "Add section button"
+            ]
+        },
+        "SectionRenderer": {
+            "description": "Render từng loại section",
+            "variants": {
+                "HeadingSection": {
+                    "editable": true,
+                    "props": [
+                        "level",
+                        "text"
+                    ]
+                },
+                "ParagraphSection": {
+                    "editable": true,
+                    "props": [
+                        "text"
+                    ],
+                    "features": [
+                        "Rich text editor",
+                        "AI regenerate button"
+                    ]
+                },
+                "ChartSection": {
+                    "editable": true,
+                    "props": [
+                        "chartType",
+                        "xAxisColumn",
+                        "yAxisColumn",
+                        "data"
+                    ],
+                    "features": [
+                        "Chart type selector",
+                        "Axis configuration",
+                        "Color picker"
+                    ]
+                },
+                "TableSection": {
+                    "editable": true,
+                    "props": [
+                        "columns",
+                        "rows"
+                    ],
+                    "features": [
+                        "Column selector",
+                        "Row limit",
+                        "Highlight rules"
+                    ]
+                },
+                "InsightSection": {
+                    "editable": true,
+                    "props": [
+                        "icon",
+                        "title",
+                        "description",
+                        "metric"
+                    ],
+                    "features": [
+                        "Icon picker",
+                        "Metric formatter"
+                    ]
+                }
+            }
+        },
+        "AIPromptBar": {
+            "props": {
+                "onSubmit": "function",
+                "placeholder": "string"
+            },
+            "suggestions": [
+                "Tạo báo cáo tổng quan doanh thu",
+                "Phân tích xu hướng theo quý",
+                "So sánh hiệu suất sản phẩm",
+                "Tóm tắt các chỉ số quan trọng"
+            ]
+        },
+        "AddSectionMenu": {
+            "options": [
+                {
+                    "type": "heading",
+                    "icon": "title",
+                    "label": "Tiêu đề"
+                },
+                {
+                    "type": "paragraph",
+                    "icon": "notes",
+                    "label": "Đoạn văn"
+                },
+                {
+                    "type": "chart",
+                    "icon": "bar_chart",
+                    "label": "Biểu đồ"
+                },
+                {
+                    "type": "table",
+                    "icon": "table",
+                    "label": "Bảng dữ liệu"
+                },
+                {
+                    "type": "insight",
+                    "icon": "insights",
+                    "label": "Insight"
+                },
+                {
+                    "type": "summary",
+                    "icon": "summarize",
+                    "label": "Tóm tắt"
+                }
+            ]
+        }
+    },
+    "aiPromptExamples": {
+        "reportGeneration": [
+            "Tạo báo cáo doanh thu quý 1",
+            "Phân tích dữ liệu và đưa ra nhận xét",
+            "Sinh báo cáo với biểu đồ so sánh các sản phẩm",
+            "Làm báo cáo tổng kết có đầy đủ bảng và biểu đồ"
+        ],
+        "sectionGeneration": [
+            "Thêm biểu đồ cột so sánh Q1 và Q2",
+            "Viết nhận xét về xu hướng tăng trưởng",
+            "Tạo bảng top 5 sản phẩm bán chạy",
+            "Thêm insight về doanh thu cao nhất"
+        ]
+    },
+    "workflow": {
+        "step1_prompt": {
+            "action": "User nhập prompt: 'Tạo báo cáo doanh thu'",
+            "result": "API nhận prompt và spreadsheet data"
+        },
+        "step2_analyze": {
+            "action": "AI phân tích dữ liệu spreadsheet",
+            "result": "Xác định columns, data types, trends"
+        },
+        "step3_plan": {
+            "action": "AI lên kế hoạch cấu trúc báo cáo",
+            "result": "Danh sách sections cần tạo"
+        },
+        "step4_generate": {
+            "action": "AI sinh nội dung từng section",
+            "result": "Report object với đầy đủ sections"
+        },
+        "step5_render": {
+            "action": "Frontend render Report",
+            "result": "Hiển thị báo cáo có thể edit"
+        },
+        "step6_edit": {
+            "action": "User chỉnh sửa nội dung",
+            "result": "Cập nhật sections via API"
+        },
+        "step7_export": {
+            "action": "User export báo cáo",
+            "result": "Download file PDF/Word"
+        }
+    }
+}
